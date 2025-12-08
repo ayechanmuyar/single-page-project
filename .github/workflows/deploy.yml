@@ -6,6 +6,9 @@ on:
       - main # Trigger on pushes to the main branch
   workflow_dispatch: # Allows manual trigger from the Actions tab
 
+permissions:
+  contents: read
+
 jobs:
   # -------------------------
   # LINTING JOB (Continuous Integration)
@@ -63,6 +66,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    permissions: 
+      contents: read
+      pages: write      # Required to deploy pages
+      id-token: write   # Required to fetch the OIDC token for deploy-pages@v4
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
