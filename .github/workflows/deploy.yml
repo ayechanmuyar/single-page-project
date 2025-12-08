@@ -54,7 +54,7 @@ jobs:
         with:
           # This specifies the directory to upload. 
           # '.' means the root of your repository (where index.html is).
-          path: '.' 
+          path: '.'
 
   # -------------------------
   # DEPLOY JOB (Continuous Deployment)
