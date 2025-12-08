@@ -1,0 +1,69 @@
+name: Deploy Single HTML Page
+
+on:
+  push:
+    branches:
+      - main # Trigger on pushes to the main branch
+  workflow_dispatch: # Allows manual trigger from the Actions tab
+
+jobs:
+  # -------------------------
+  # LINTING JOB (Continuous Integration)
+  # -------------------------
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install HTMLHint
+        # The '-g' flag installs it globally so we can run the command directly
+        run: npm install -g htmlhint
+
+      - name: Run HTML Linting
+        # This command checks all HTML files in the repository root (e.g., index.html)
+        # against the rules in the .htmlhintrc file.
+        run: htmlhint .
+
+  # -------------------------
+  # BUILD JOB (Continuous Deployment)
+  # -------------------------
+  build:
+    runs-on: ubuntu-latest
+    needs: lint # IMPORTANT: This ensures deployment only happens if linting passes
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      # The build step for a simple HTML page is just to place the files 
+      # in the expected location for the next step.
+      # Since index.html is at the root, we'll use the root as the artifact path.
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # This specifies the directory to upload. 
+          # '.' means the root of your repository (where index.html is).
+          path: '.' 
+
+  # -------------------------
+  # DEPLOY JOB (Continuous Deployment)
+  # -------------------------
+  # Deployment job that depends on the successful completion of the 'build' job
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
